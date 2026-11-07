@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "arch",
+    "emu/core",
+    "emu/fast",
+    "emu/timing",
+    "emu/devices",
+    "tools/asm",
+    "tools/disasm",
+    "tools/trace",
+    "tools/difftest",
+    "lang/compiler",
+]
+
+[workspace.package]
+edition = "2021"
