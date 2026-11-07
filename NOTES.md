@@ -84,7 +84,7 @@ Pipelines, out-of-order execution, and caches exist only in timing mode.
 
 ## The ISA in brief
 
-Sequential load/store RISC, with fixed 32-bit instructions and 32 registers that each hold an integer or a capability.
+Sequential load/store RISC, with fixed 32-bit instructions, 32 registers that each hold an integer or a capability, and 32 separate floating-point registers. The full definition is in [spec/isa.md](spec/isa.md).
 
 | From | Take | Leave |
 |---|---|---|
