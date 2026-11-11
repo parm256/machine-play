@@ -4,3 +4,6 @@ version = "0.1.0"
 edition.workspace = true
 
 [dependencies]
+arch = { path = "../../arch" }
+emu-core = { path = "../core" }
+emu-devices = { path = "../devices" }

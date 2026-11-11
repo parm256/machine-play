@@ -89,7 +89,7 @@ The full definition is in [spec/isa.md](spec/isa.md).
 - **Addressing:** base + immediate and base + scaled index. Pair and atomic accesses are forms of the first. No pre- or post-increment, and no PC-relative loads.
 - **Loads and stores:** one major opcode each, with a 3-bit size and an offset scaled by that size. Loads zero-extend, except `lws`.
 - **Alignment:** misaligned loads and stores always trap, so every access is one indivisible unit with one check.
-- **Capability arithmetic:** `add`, `sub`, `and`, `or`, and `xor` operate on the address and keep the metadata. The result loses its tag if the capability was sealed or the address can't be represented.
+- **Capability arithmetic:** `add`, `sub`, `and`, `or`, and `xor` operate on the address and keep the metadata. The result loses its tag if the address can't be represented, or if the capability is sealed and the address changed. Moves therefore keep sealed capabilities intact.
 - **Capability instructions:** `bound`, `perm`, `cget`, `seal`, `unseal`, and `invoke`. Bounds are exact or the tag clears.
 - **Failure rule:** only using authority can trap. Computing an invalid capability just produces a value with no tag.
 - **Interrupts:** never taken while the program counter's capability has `Sys`. Long kernel operations check for pending interrupts at safe points. This replaces interrupt-disabling entry points.

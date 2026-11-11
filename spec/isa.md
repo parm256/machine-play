@@ -139,7 +139,7 @@ Integer operations read the address field of a tagged operand. Most then produce
 | `sub int, cap` | Integer |
 | Two tagged operands | Integer, so `sub p, q` gives a pointer distance |
 
-A carried capability keeps its metadata, and its address becomes the computed result. It loses its tag if it was sealed or the new address can't be represented. Whenever the result has no tag, its metadata is zero.
+A carried capability keeps its metadata, and its address becomes the computed result. It loses its tag if the new address can't be represented, or if it's sealed and the address changed, so `mov` keeps sealed capabilities intact. Whenever the result has no tag, its metadata is zero.
 
 The `.w` forms always clear the tag. `add a, b, 0` is `mov`. Use `cget a, b, addr` to read an address as an integer.
 
@@ -183,6 +183,8 @@ The `.w` forms always clear the tag. `add a, b, 0` is `mov`. Use `cget a, b, add
 ## Memory access
 
 Every access goes through a capability in register `b`. An access traps unless the capability is tagged and unsealed, has the needed permission, and covers the whole access within its bounds. The address must also be a multiple of the access size. `x0` as a base always traps.
+
+Checks run in a fixed order, and the first failure sets `CAUSE`: tag, seal, permission, bounds, alignment, then whether the address is mapped. Capability-sized accesses, pairs, and atomics work only on RAM, and on a device they raise a page fault.
 
 ### Loads and stores
 
@@ -277,7 +279,7 @@ A direct branch or jump outside PCC's bounds completes, and the fetch at the tar
 
 ## Capability instructions
 
-The `cap` opcode uses `fn` values 0–4. None of these trap. Invalid inputs produce a result with no tag.
+The `cap` opcode uses `fn` values 0–4. None of these trap. Invalid inputs produce an integer: `b`'s address, zero metadata, and no tag.
 
 | `fn` | Instruction | Result |
 |---|---|---|
@@ -299,6 +301,8 @@ The `cap` opcode uses `fn` values 0–4. None of these trap. Invalid inputs prod
 | 3 `perms` | Permissions |
 | 4 `otype` | Seal type, 0 if unsealed |
 | 5 `tag` | Tag, as 0 or 1 |
+
+A length of 2^64 reads as all ones.
 
 Other values trap, since that's a bad encoding rather than a bad capability.
 
@@ -339,7 +343,7 @@ The capability layout and permissions are in [capabilities](capabilities.md). `b
 | 10 | `INSTRET` | Instructions retired |
 | 11 | `DEADBASE` | Capability for the revocation bitmap |
 
-Other values of `n` trap.
+Other values of `n` trap. `IPEND`, `CORE`, `CYCLE`, and `INSTRET` are read-only, and writes to them are discarded.
 
 ### Traps and interrupts
 
@@ -361,6 +365,10 @@ Other values of `n` trap.
 
 **Faults in `Sys` code:** a trap raised while PCC has `Sys` would overwrite `EPCC`, so it halts the machine instead. It counts as a kernel bug. `TRAPVEC` must be tagged and have both `X` and `Sys`, or a trap also halts the machine.
 
+### Reset
+
+PCC is the [root capability](capabilities.md#root) at the start of RAM. All `x` and `f` registers and all system registers are zero.
+
 ## Preferred sequences
 
 This section is non-normative. Compilers should emit these exact forms, with the temporary being the destination where possible, and a machine may fuse them or not. Results are the same either way.
@@ -378,8 +386,7 @@ This section is non-normative. Compilers should emit these exact forms, with the
 ## Not yet defined
 
 - **Floating point:** instructions and status, in the reserved opcodes.
-- **Capability layout details:** the compressed bounds format and the reserved `otype` values, for [capabilities](capabilities.md).
 - **Bulk tag scan:** the privileged instruction decision 4 needs for the sweeper.
+- **Revocation bitmap:** the layout `DEADBASE` points to.
 - **Page table format:** including the device, no-capabilities, and filter-off attributes.
-- **Reset state:** what the machine holds at boot, including the initial capabilities.
 - **RV64I sandbox:** how it's entered, and which default capability it uses.

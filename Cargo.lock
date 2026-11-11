@@ -25,14 +25,25 @@ version = "0.1.0"
 [[package]]
 name = "emu-core"
 version = "0.1.0"
+dependencies = [
+ "arch",
+]
 
 [[package]]
 name = "emu-devices"
 version = "0.1.0"
+dependencies = [
+ "emu-core",
+]
 
 [[package]]
 name = "emu-fast"
 version = "0.1.0"
+dependencies = [
+ "arch",
+ "emu-core",
+ "emu-devices",
+]
 
 [[package]]
 name = "emu-timing"
